@@ -158,13 +158,19 @@ public class CommonClass{
     }
 
     public static boolean addFakeJoiner(MinecraftServer server, String name, boolean canBeTalker){
+        String[] skin = getSkin(name);
+        if (skin == null) {
+            Constants.LOG.info("Couldn't get fake joiners skin");
+            return false;
+        }
+
         if (server == null) return false;
         List<ServerPlayer> playerList = server.getPlayerList().getPlayers();
         if(playerList.isEmpty()) return false;
 
         Component joinMsg = Component.translatable("multiplayer.player.joined", name);
         server.getPlayerList().broadcastSystemMessage(joinMsg.copy().withStyle(ChatFormatting.YELLOW), false);
-        String[] skin = getSkin(name);
+        //String[] skin = getSkin(name);
         GameProfile profile = makeProfileWithSkin(name, skin);
         ServerPlayer fake = new ServerPlayer(server, server.overworld(), profile, playerList.getFirst().clientInformation());
 
@@ -190,6 +196,12 @@ public class CommonClass{
     }
 
     public static boolean addFakeJoiner(MinecraftServer server, String name, String msg){
+        String[] skin = getSkin(name);
+        if (skin == null) {
+            Constants.LOG.info("Couldn't get fake joiners skin");
+            return false;
+        }
+
         if (server == null) return false;
         List<ServerPlayer> playerList = server.getPlayerList().getPlayers();
         if(playerList.isEmpty()) return false;
@@ -197,7 +209,7 @@ public class CommonClass{
         Component joinMsg = Component.translatable("multiplayer.player.joined", name);
         server.getPlayerList().broadcastSystemMessage(joinMsg.copy().withStyle(ChatFormatting.YELLOW), false);
 
-        String[] skin = getSkin(name);
+        //String[] skin = getSkin(name);
         GameProfile profile = makeProfileWithSkin(name, skin);
         ServerPlayer fake = new ServerPlayer(server, server.overworld(), profile, server.getPlayerList().getPlayers().getFirst().clientInformation());
 
@@ -225,13 +237,19 @@ public class CommonClass{
     }
 
     public static void spawnFakePlayer(ServerPlayer target, String name, int radius, boolean hideNameTag) {
+        String[] skin = getSkin(name);
+        if (skin == null) {
+            Constants.LOG.info("Couldn't get fake players skin");
+            return;
+        }
+
         MinecraftServer server = target.level().getServer();
         if (server == null) return;
 
         ServerLevel level = target.level();
 
         // create fake player
-        String[] skin = getSkin(name);
+        //String[] skin = getSkin(name);
         GameProfile profile = makeProfileWithSkin(name, skin);
         ServerPlayer fake = new ServerPlayer(server, level, profile, target.clientInformation());
         // set this early, some mods (polymer) need it during the line of sight check

@@ -163,6 +163,12 @@ public class CommonClass{
     }
 
     public static boolean addFakeJoiner(MinecraftServer server, String name, boolean canBeTalker){
+        String[] skin = getSkin(name);
+        if (skin == null) {
+            Constants.LOG.info("Couldn't get fake joiners skin");
+            return false;
+        }
+
         if (server == null) return false;
         List<ServerPlayer> playerList = server.getPlayerList().getPlayers();
         if(playerList.isEmpty()) return false;
@@ -172,7 +178,7 @@ public class CommonClass{
 
         ServerLevel level = server.overworld();
         GameProfile profile = new GameProfile(UUID.randomUUID(), name);
-        String[] skin = getSkin(name);
+        //String[] skin = getSkin(name);
         profile.getProperties().put("textures", new Property("textures", skin[0], skin[1]));
         ServerPlayer fake = new ServerPlayer(server, level, profile, playerList.getFirst().clientInformation());
 
@@ -199,6 +205,12 @@ public class CommonClass{
     }
 
     public static boolean addFakeJoiner(MinecraftServer server, String name, String msg){
+        String[] skin = getSkin(name);
+        if (skin == null) {
+            Constants.LOG.info("Couldn't get fake joiners skin");
+            return false;
+        }
+
         if (server == null) return false;
         List<ServerPlayer> playerList = server.getPlayerList().getPlayers();
         if(playerList.isEmpty()) return false;
@@ -208,7 +220,7 @@ public class CommonClass{
 
         ServerLevel level = server.overworld();
         GameProfile profile = new GameProfile(UUID.randomUUID(), name);
-        String[] skin = getSkin(name);
+        //String[] skin = getSkin(name);
         profile.getProperties().put("textures", new Property("textures", skin[0], skin[1]));
         ServerPlayer fake = new ServerPlayer(server, level, profile, playerList.getFirst().clientInformation());
 
@@ -236,6 +248,12 @@ public class CommonClass{
     }
 
     public static void spawnFakePlayer(ServerPlayer target, String name, int radius, boolean hideNameTag) {
+        String[] skin = getSkin(name);
+        if (skin == null) {
+            Constants.LOG.info("Couldn't get fake players skin");
+            return;
+        }
+
         MinecraftServer server = target.getServer();
         if (server == null) return;
 
@@ -243,7 +261,7 @@ public class CommonClass{
         GameProfile profile = new GameProfile(UUID.randomUUID(), name);
 
         // create fake player
-        String[] skin = getSkin(name);
+        //String[] skin = getSkin(name);
         profile.getProperties().put("textures", new Property("textures", skin[0], skin[1]));
         ServerPlayer fake = new ServerPlayer(server, level, profile, target.clientInformation());
         fake.connection = new ServerGamePacketListenerImpl(server, new Connection(PacketFlow.SERVERBOUND), fake, CommonListenerCookie.createInitial(profile, false));

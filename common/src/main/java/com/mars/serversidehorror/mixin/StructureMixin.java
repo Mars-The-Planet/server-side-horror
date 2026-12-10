@@ -1,6 +1,7 @@
 package com.mars.serversidehorror.mixin;
 
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.registries.Registries;
@@ -31,19 +32,25 @@ import static com.mars.serversidehorror.ServersideHorrorConfig.*;
 @Mixin(Structure.class)
 public abstract class StructureMixin {
     @Inject(method = "generate", at = @At("HEAD"), cancellable = true)
-    private void generate(Holder<Structure> selected, ResourceKey<Level> dimension, RegistryAccess registryAccess, ChunkGenerator chunkGenerator, BiomeSource biomeSource, Climate.Sampler climateSampler, RandomState randomState, StructureTemplateManager structureTemplateManager, long seed, ChunkPos sourceChunkPos, int references, LevelHeightAccessor heightAccessor, Predicate<Holder<Biome>> validBiome, CallbackInfoReturnable<StructureStart> cir) {
-        Holder.Direct direct = new Holder.Direct(this, DataComponentMap.EMPTY);
+    private void generate(Holder<Structure> selected, ResourceKey<Level> dimension, HolderGetter.Provider registryAccess, ChunkGenerator chunkGenerator, BiomeSource biomeSource, Climate.Sampler climateSampler, RandomState randomState, StructureTemplateManager structureTemplateManager, long seed, ChunkPos sourceChunkPos, LevelHeightAccessor heightAccessor, Predicate<Holder<Biome>> validBiome, CallbackInfoReturnable<StructureStart> cir) {
+        Identifier structureID = selected.unwrapKey().map(ResourceKey::identifier).orElse(null);
+        if (structureID == null) return;
 
-        Identifier structureID = registryAccess.lookupOrThrow(Registries.STRUCTURE).getKey((Structure)direct.value());
-        if(!old_villages_enable && structureID.equals(Identifier.fromNamespaceAndPath(MOD_ID, "village_old_plains")))
-            cir.setReturnValue(StructureStart.INVALID_START);
+        if (!old_villages_enable && structureID.equals(Identifier.fromNamespaceAndPath(MOD_ID, "village_old_plains"))) {
+            cir.setReturnValue(null);
+            return;
+        }
 
-        if(structureID.getPath().contains("traps/trap_")) {
-            if(grace_period_applies_to_traps) {
-                if(currentLevel == null) cir.setReturnValue(StructureStart.INVALID_START);
-                else if(!isGracePeriodUp(currentLevel)) cir.setReturnValue(StructureStart.INVALID_START);
+        if (structureID.getPath().contains("traps/trap_")) {
+            if (grace_period_applies_to_traps) {
+                if (currentLevel == null || !isGracePeriodUp(currentLevel)) {
+                    cir.setReturnValue(null);
+                    return;
+                }
             }
-            if(!traps_enable) cir.setReturnValue(StructureStart.INVALID_START);
+            if (!traps_enable) {
+                cir.setReturnValue(null);
+            }
         }
     }
 }

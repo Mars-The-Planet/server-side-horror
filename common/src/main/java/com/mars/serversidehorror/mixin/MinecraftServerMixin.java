@@ -3,9 +3,11 @@ package com.mars.serversidehorror.mixin;
 import com.mars.serversidehorror.SavedDataHorror;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.PlayerChatMessage;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerInfo;
 import net.minecraft.server.TickTask;
@@ -17,6 +19,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.thread.ReentrantBlockableEventLoop;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.storage.ChunkIOErrorReporter;
 import net.minecraft.world.phys.Vec3;
@@ -112,51 +116,60 @@ public abstract class MinecraftServerMixin extends ReentrantBlockableEventLoop<T
                 last_torch_breaking--;
         }
 
-        if(!TORCHES_TO_BE_REPLACED.isEmpty()) {
-            if(last_torch_replaced == 0) {
+        if (!TORCHES_TO_BE_REPLACED.isEmpty()) {
+            if (last_torch_replaced == 0) {
                 Map.Entry<BlockPos, ServerPlayer> nextTorch = TORCHES_TO_BE_REPLACED.entrySet().iterator().next();
                 ServerLevel level = nextTorch.getValue().level();
                 BlockPos target = nextTorch.getKey();
                 BlockState state = level.getBlockState(target);
                 // torch might have been broken or swapped since it was queued
-                if(state.is(Blocks.TORCH) || state.is(Blocks.WALL_TORCH)) {
-                    if(state.is(Blocks.WALL_TORCH))
+                if (state.is(Blocks.TORCH) || state.is(Blocks.WALL_TORCH)) {
+                    if (state.is(Blocks.WALL_TORCH))
                         level.setBlock(target, Blocks.REDSTONE_WALL_TORCH.withPropertiesOf(state), 3);
                     else
                         level.setBlock(target, Blocks.REDSTONE_TORCH.defaultBlockState(), 3);
-                    level.playSound(null, target, SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 1f, 0.8f);
+
+                    getSoundSet(level, BlockSoundSets.WOOD).breakSound().ifPresent(sound ->
+                            level.playSound(null, target, sound.value(), SoundSource.BLOCKS, 1f, 0.8f)
+                    );
                 }
                 TORCHES_TO_BE_REPLACED.remove(target);
                 last_torch_replaced = 10;
-            }
-            else
+            } else {
                 last_torch_replaced--;
+            }
         }
 
-        if(!BLOCKS_TO_BE_MINED_FAKE.isEmpty()) {
-            if(last_fake_block_broken == 0) {
+        if (!BLOCKS_TO_BE_MINED_FAKE.isEmpty()) {
+            if (last_fake_block_broken == 0) {
                 Map.Entry<BlockPos, ServerPlayer> nextBlock = BLOCKS_TO_BE_MINED_FAKE.entrySet().iterator().next();
                 BlockPos target = nextBlock.getKey();
                 ServerLevel level = nextBlock.getValue().level();
-                level.playSound(null, target, level.getBlockState(target).getSoundType().getBreakSound(), SoundSource.BLOCKS, 1, 1);
+                BlockSoundSet soundSet = getSoundSet(level, level.getBlockState(target).getSounds().get());
+                soundSet.breakSound().ifPresent(sound ->
+                        level.playSound(null, target, sound.value(), SoundSource.BLOCKS, 1, 1)
+                );
                 BLOCKS_TO_BE_MINED_FAKE.remove(target);
                 last_fake_block_broken = 10;
-            }
-            else
+            } else {
                 last_fake_block_broken--;
+            }
         }
 
-        if(!BLOCKS_TO_BE_STEPPED_ON_FAKE.isEmpty()) {
-            if(last_fake_block_stepped_on == 0) {
+        if (!BLOCKS_TO_BE_STEPPED_ON_FAKE.isEmpty()) {
+            if (last_fake_block_stepped_on == 0) {
                 Map.Entry<BlockPos, ServerPlayer> nextBlock = BLOCKS_TO_BE_STEPPED_ON_FAKE.entrySet().iterator().next();
                 BlockPos target = nextBlock.getKey();
                 ServerLevel level = nextBlock.getValue().level();
-                level.playSound(null, target, level.getBlockState(target).getSoundType().getStepSound(), SoundSource.BLOCKS, 1, 1);
+                BlockSoundSet soundSet = getSoundSet(level, level.getBlockState(target).getSounds().get());
+                soundSet.stepSound().ifPresent(sound ->
+                        level.playSound(null, target, sound.value(), SoundSource.BLOCKS, 1, 1)
+                );
                 BLOCKS_TO_BE_STEPPED_ON_FAKE.remove(target);
                 last_fake_block_stepped_on = 7;
-            }
-            else
+            } else {
                 last_fake_block_stepped_on--;
+            }
         }
 
         // player looked at a fake player, start removal timer
@@ -202,6 +215,7 @@ public abstract class MinecraftServerMixin extends ReentrantBlockableEventLoop<T
         catch (Exception ignored){}
     }
 
+    @Unique
     private static boolean isLookingAt(ServerPlayer real, ServerPlayer fake) {
         Vec3 vec3 = real.getViewVector(1.0F).normalize();
         Vec3 vec31 = new Vec3(fake.getX() - real.getX(), fake.getEyeY() - real.getEyeY(), fake.getZ() - real.getZ());
@@ -209,5 +223,12 @@ public abstract class MinecraftServerMixin extends ReentrantBlockableEventLoop<T
         vec31 = vec31.normalize();
         double d1 = vec3.dot(vec31);
         return d1 > (double) 1 - 1.5F / distanceBetween && real.hasLineOfSight(fake);
+    }
+
+    @Unique
+    private static BlockSoundSet getSoundSet(ServerLevel level, ResourceKey<BlockSoundSet> key) {
+        return level.registryAccess()
+                .lookupOrThrow(Registries.BLOCK_SOUND_SET)
+                .getValueOrThrow(key);
     }
 }

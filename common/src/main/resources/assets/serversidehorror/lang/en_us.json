@@ -50,17 +50,24 @@
   "serversidehorror.deimosconfig.joining_in_dungeon_chance": "Chance for a player to rejoin in an underground dungeon",
   "serversidehorror.deimosconfig.joining_in_dungeon_enable": "Enable players rejoining in an underground dungeon",
 
-  "serversidehorror.deimosconfig.random_fake_joiner_chance": "Chance for a fake player to join per tick",
+  "serversidehorror.deimosconfig.random_fake_joiner_chance": "Chance for a fake player from the list to join per tick",
   "serversidehorror.deimosconfig.random_fake_joiner_enable": "Enable random fake player joins",
   "serversidehorror.deimosconfig.random_fake_joiner_list": "List of fake players and their messages",
 
-  "serversidehorror.deimosconfig.starer_chance": "Chance for a fake player to spawn per tick",
-  "serversidehorror.deimosconfig.starer_enable": "Enable spawning fake players",
-  "serversidehorror.deimosconfig.starer_list": "List of fake players and their messages",
+  "serversidehorror.deimosconfig.starer_chance": "Chance for a fake player from the list to spawn per tick",
+  "serversidehorror.deimosconfig.starer_enable": "Enable spawning of fake players from the list",
+  "serversidehorror.deimosconfig.starer_list": "List of fake players that can be spawned",
+
+  "serversidehorror.deimosconfig.random_starer_chance": "Chance for a fake player to spawn per tick",
+  "serversidehorror.deimosconfig.random_starer_enable": "Enable spawning fake players",
 
   "serversidehorror.deimosconfig.heads_from_list_chance": "Chance for a head from the list to spawn near a player",
   "serversidehorror.deimosconfig.heads_from_list_enable": "Enable spawning heads from the list",
   "serversidehorror.deimosconfig.heads_from_list_list": "List of player heads",
+
+  "serversidehorror.deimosconfig.scary_sound_chance": "Chance for a sound from the list to play near a player",
+  "serversidehorror.deimosconfig.scary_sound_enable": "Enable playing sounds from the list",
+  "serversidehorror.deimosconfig.scary_sound_list": "List of sounds that can be played by the event",
 
   "serversidehorror.deimosconfig.random_heads_chance": "Chance for a random player's head to spawn",
   "serversidehorror.deimosconfig.random_heads_enable": "Enable spawning heads of random players",

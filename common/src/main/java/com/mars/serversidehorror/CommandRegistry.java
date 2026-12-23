@@ -218,7 +218,7 @@ public class CommandRegistry {
                                     Collection<ServerPlayer> targets = EntityArgument.getPlayers(ctx, "targets");
 
                                     targets.forEach(target -> placeSmallTrap(target));
-                                    ctx.getSource().sendSuccess(() -> Component.literal("A new trap will be be set up near these players"), true);
+                                    ctx.getSource().sendSuccess(() -> Component.literal("A new trap will be set up near these players"), true);
                                     return 1;
                                 })));
 

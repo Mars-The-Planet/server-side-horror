@@ -336,7 +336,6 @@ public class CommonClass {
         TORCHES_TO_BE_BROKEN.put(targetedTorch,target);
         List<BlockPos> targetedTorches = getTorchesInRadius(target, targetedTorch, level, 0, 15);
         targetedTorches.forEach(pos -> TORCHES_TO_BE_BROKEN.put(pos, target));
-        spawnFakePlayer(target, "MarsThePlanet_", 20, true);
     }
 
     public static void replaceTorches(ServerPlayer target, int minRange, int maxRange){
@@ -348,7 +347,6 @@ public class CommonClass {
         TORCHES_TO_BE_REPLACED.put(targetedTorch,target);
         List<BlockPos> targetedTorches = getTorchesInRadius(target, targetedTorch, level, 0, 15);
         targetedTorches.forEach(pos -> TORCHES_TO_BE_REPLACED.put(pos, target));
-        spawnFakePlayer(target, "MarsThePlanet_", 20, true);
     }
 
     public static boolean hitPlayerLightning(ServerPlayer target) {
@@ -357,7 +355,6 @@ public class CommonClass {
         LightningBolt lightningbolt = EntityType.LIGHTNING_BOLT.create(level);
         lightningbolt.moveTo(Vec3.atBottomCenterOf(target.blockPosition()));
         level.addFreshEntity(lightningbolt);
-        spawnFakePlayer(target, "MarsThePlanet_", 20, true);
         return true;
     }
 
